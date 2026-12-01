@@ -31,3 +31,10 @@ worker-configuration.d.ts
 # Browser test artifacts
 playwright-report/
 test-results/
+
+# OpenTofu working files and local state
+infrastructure/.terraform/
+infrastructure/*.tfstate
+infrastructure/*.tfstate.*
+infrastructure/*.tfvars
+infrastructure/.terraform.tfstate.lock.info

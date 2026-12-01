@@ -5,7 +5,7 @@
 1. Keep `trunk` as the default branch. Merge short-lived branches into trunk.
 2. Keep the `Release tag integrity` ruleset active to prevent release tag updates
    and deletions.
-3. Authenticate Wrangler locally with `bunx wrangler login`, or export a
+3. Authenticate Wrangler locally with `flox activate -- bunx wrangler login`, or export a
    `CLOUDFLARE_API_TOKEN` granting Workers Scripts Edit, Workers KV Storage Edit,
    D1 Edit, Zone Read, and Workers Routes Edit for the account and zone in
    `wrangler.jsonc`.
@@ -59,24 +59,38 @@ into the new local database.
 
 ## Protect preview with Cloudflare Access
 
-Configure Access before the first preview deployment. The deployment token does
-not need Access administration permissions after setup. The setup credential
-needs Access Apps and Policies Edit and Access Organizations, Identity Providers,
-and Groups Edit. Removing an existing Workers Builds trigger also needs Workers CI Edit.
+Access is defined as code in `infrastructure/` and applied with OpenTofu. Apply it
+before the first preview deployment, so the hostname is never publicly reachable.
 
-1. Create a Cloudflare Zero Trust organization if the account does not have one.
-2. Configure an identity provider or email one-time PIN login.
-3. Create a self-hosted Access application for `preview.utxowear.com`.
-4. Select the existing Cloudflare identity provider. Add an Allow policy for
-   members of the `osbyrne` Cloudflare account. Access uses your Cloudflare login.
-5. Create a second self-hosted application for
-   `preview.utxowear.com/api/stripe-webhook` with an Everyone Bypass policy.
-   The more specific path application lets Stripe deliver events. The handler
-   still requires a valid Stripe signature and matching sandbox event mode.
-   Keep all other paths behind the developer login.
-6. Confirm an anonymous request to the preview homepage redirects to Access.
+1. Create a Cloudflare Zero Trust organization once in the dashboard, if the account
+   does not have one.
+2. Create a Cloudflare API token limited to the account, with Access: Apps and Policies
+   Edit, Access: Organizations, Identity Providers, and Groups Read, and Account
+   Settings Read. Keep it out of the repository. Removing a Workers Builds trigger
+   needs Workers CI Edit, which is not part of this token.
+3. Apply the configuration:
+
+   ```sh
+   export CLOUDFLARE_API_TOKEN=<token>
+   flox activate -- tofu -chdir=infrastructure init
+   flox activate -- tofu -chdir=infrastructure plan
+   flox activate -- tofu -chdir=infrastructure apply
+   ```
+
+   It creates an Allow policy for members of the Cloudflare account, an application
+   for `preview.utxowear.com`, and a second application for
+   `preview.utxowear.com/api/stripe-webhook` with an Everyone Bypass policy. The
+   more specific path lets Stripe deliver events. The handler still requires a valid
+   Stripe signature and matching sandbox event mode. All other paths stay behind login.
+
+4. Confirm an anonymous request to the preview homepage redirects to Access.
    An unsigned POST to the Stripe webhook must reach the application and fail
    signature verification, without an Access login redirect.
+
+State is local (`infrastructure/terraform.tfstate`, ignored by git) and holds no secrets.
+If it is lost, import the existing applications and policies with `tofu import` before
+applying again; the account's Zero Trust Access page lists their IDs. Pull requests are
+checked with `tofu fmt`, `init`, and `validate`; applying is deliberate and local.
 
 Both deployed environments disable `workers_dev` and `preview_urls`. The custom
 domain is preview's only public entry point, so a second Worker hostname cannot

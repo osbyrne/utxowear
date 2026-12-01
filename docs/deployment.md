@@ -77,20 +77,23 @@ before the first preview deployment, so the hostname is never publicly reachable
    flox activate -- tofu -chdir=infrastructure apply
    ```
 
-   It creates an Allow policy for members of the Cloudflare account, an application
+   It manages an Allow policy for members of the Cloudflare account on the application
    for `preview.utxowear.com`, and a second application for
    `preview.utxowear.com/api/stripe-webhook` with an Everyone Bypass policy. The
    more specific path lets Stripe deliver events. The handler still requires a valid
    Stripe signature and matching sandbox event mode. All other paths stay behind login.
+   Applications that already exist are adopted by their `import` blocks rather than
+   duplicated.
 
 4. Confirm an anonymous request to the preview homepage redirects to Access.
    An unsigned POST to the Stripe webhook must reach the application and fail
    signature verification, without an Access login redirect.
 
 State is local (`infrastructure/terraform.tfstate`, ignored by git) and holds no secrets.
-If it is lost, import the existing applications and policies with `tofu import` before
-applying again; the account's Zero Trust Access page lists their IDs. Pull requests are
-checked with `tofu fmt`, `init`, and `validate`; applying is deliberate and local.
+If it is lost, run `tofu apply` again: the `import` blocks re-adopt the applications, and
+the policies, which are matched by name only, must be imported by ID first with
+`tofu import`. Pull requests are checked with `tofu fmt`, `init`, and `validate`;
+applying is deliberate and local.
 
 Both deployed environments disable `workers_dev` and `preview_urls`. The custom
 domain is preview's only public entry point, so a second Worker hostname cannot

@@ -19,6 +19,18 @@ To enable automatic merging on an existing pull request, run `gh pr merge --auto
 The next `git pull` on `trunk` deletes the merged local branch. Use merge commits: after a
 squash or rebase merge, the local branch is retained and must be deleted manually.
 
+## Toolchain
+
+`.flox/env/manifest.toml` pins Bun, Node.js, and OpenTofu, and `.flox/env/manifest.lock`
+fixes the exact packages for macOS (Apple silicon) and Linux. Local development, the git hooks,
+deployment, and the Verification workflow all use this environment, so they run the same versions.
+
+- Enter it with `flox activate`, or prefix one command: `flox activate -- bun run verify`.
+- Change a version in `manifest.toml`, run `flox edit`, and commit both files. Resolving packages
+  requires `flox auth login`; activating a locked environment does not.
+- `bun run deploy:*` fails outside the environment. The hooks enter it automatically when
+  `flox` is installed.
+
 ## Git hooks
 
 Hooks live in `.githooks/` and are enabled by `bun install`, whose `prepare` script

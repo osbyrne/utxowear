@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-environment
-      - run: bun run lint
+      - run: flox activate -- bun run lint
 
   format:
     name: Format (oxfmt)
@@ -35,7 +35,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-environment
-      - run: bun run format:check
+      - run: flox activate -- bun run format:check
 
   typecheck:
     name: Typecheck (tsc)
@@ -46,7 +46,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-environment
-      - run: bun run check
+      - run: flox activate -- bun run check
 
   test:
     name: Test (vitest)
@@ -57,7 +57,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-environment
-      - run: bun run test
+      - run: flox activate -- bun run test
 
   build:
     name: Build (${{ matrix.environment }})
@@ -72,7 +72,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-environment
-      - run: bun run build
+      - run: flox activate -- bun run build
         env:
           CLOUDFLARE_ENV: ${{ matrix.environment }}
           CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false"

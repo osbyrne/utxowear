@@ -4,7 +4,11 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { unstable_readConfig } from "wrangler";
-import { verifyDeploymentArtifact, verifyDeploymentReference } from "./deploy";
+import {
+  requirePinnedToolchain,
+  verifyDeploymentArtifact,
+  verifyDeploymentReference,
+} from "./deploy";
 
 const directory = mkdtempSync(join(tmpdir(), "utxowear-release-verification-"));
 
@@ -23,6 +27,13 @@ beforeAll(() => {
 });
 
 afterAll(() => rmSync(directory, { recursive: true, force: true }));
+
+test("deployments require the pinned Flox toolchain", () => {
+  expect(() => requirePinnedToolchain({})).toThrow("flox activate");
+  expect(() =>
+    requirePinnedToolchain({ FLOX_ENV: "/example/.flox/run/environment" }),
+  ).not.toThrow();
+});
 
 test("trunk deploys preview but cannot deploy production", () => {
   expect(verifyDeploymentReference("preview", "refs/heads/trunk", directory).version).toMatch(

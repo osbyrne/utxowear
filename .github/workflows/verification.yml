@@ -77,12 +77,32 @@ jobs:
           CLOUDFLARE_ENV: ${{ matrix.environment }}
           CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false"
 
+  infrastructure:
+    name: Infrastructure (opentofu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.plugin-cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: flox/install-flox-action@5bb9eaaffbeaa699a8251a1ae21ecf4c8e0e37d4 # v2.7.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .plugin-cache
+          key: opentofu-${{ runner.os }}-${{ hashFiles('infrastructure/.terraform.lock.hcl') }}
+      - run: mkdir -p "$TF_PLUGIN_CACHE_DIR"
+      - run: flox activate -- tofu -chdir=infrastructure fmt -check -recursive
+      - run: flox activate -- tofu -chdir=infrastructure init -backend=false -lockfile=readonly
+      - run: flox activate -- tofu -chdir=infrastructure validate
+
   # The single status that branch protection requires. It succeeds only when every
   # job above succeeded, so adding or renaming a job never requires editing the ruleset.
   gate:
     name: Verification gate
     if: always()
-    needs: [lint, format, typecheck, test, build]
+    needs: [lint, format, typecheck, test, build, infrastructure]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

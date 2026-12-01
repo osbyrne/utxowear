@@ -58,7 +58,9 @@ before accepting live payments.
 
 ### Local setup
 
-1. Run `bun install`. Copy `.env.example` to `.env` and supply
+1. Run `flox activate` to enter the pinned toolchain (Bun, Node.js, and OpenTofu; see
+   [development workflow](docs/development-workflow.md)), then `bun install`. Copy `.env.example`
+   to `.env` and supply
    `PRINTIFY_API_TOKEN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and
    `CHECKOUT_ORIGIN=http://localhost:4321`. Set `PRINTIFY_SHOP_ID` to the
    Printify shop whose products are listed (especially if you have multiple
@@ -177,7 +179,9 @@ over `.env`; use one, not both, and restart after changing modes or shop IDs.
 
 ### Deployment
 
-Development uses `trunk`. `bun run deploy:preview` deploys a clean trunk checkout
+Development uses `trunk`. Run deployment commands inside the pinned toolchain
+(`flox activate`, or prefix a command with `flox activate --`); they refuse to run
+outside it. `bun run deploy:preview` deploys a clean trunk checkout
 to the `preview` Worker at `https://preview.utxowear.com`. Production at
 `https://utxowear.com` deploys only from a `vX.Y.Z` tag whose commit belongs to
 `origin/trunk`, using `bun run deploy:production`. The deployment command builds

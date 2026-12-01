@@ -2,5 +2,9 @@
 # Fast checks before each commit: formatting and lint. Type checking and tests run in pre-push.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
+# Run inside the pinned Flox environment unless it is already active.
+if [ -z "${FLOX_ENV:-}" ] && command -v flox >/dev/null 2>&1; then
+  exec flox activate -- "$0" "$@"
+fi
 bun run format:check
 bun run lint

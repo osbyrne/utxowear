@@ -11,6 +11,15 @@ function git(directory: string, ...arguments_: string[]): string {
   return result.stdout.trim();
 }
 
+// Flox exports FLOX_ENV only inside an activated environment, which provides the pinned
+// Bun and Node.js versions recorded in .flox/env/manifest.lock.
+export function requirePinnedToolchain(
+  environment: Readonly<Record<string, string | undefined>> = process.env,
+): void {
+  if (!environment.FLOX_ENV)
+    throw new Error("Deployments require the pinned toolchain: run them with `flox activate --`.");
+}
+
 export function verifyDeploymentReference(
   environment: DeploymentEnvironment,
   reference: string,
@@ -84,6 +93,7 @@ async function deploy(): Promise<void> {
   const environment = process.argv[2];
   if (environment !== "preview" && environment !== "production")
     throw new Error("Specify a deployment environment: preview or production.");
+  requirePinnedToolchain();
   if (environment === "production") {
     const result = spawnSync("git", [
       "fetch",

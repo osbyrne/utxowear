@@ -11,13 +11,15 @@ function git(directory: string, ...arguments_: string[]): string {
   return result.stdout.trim();
 }
 
-// Flox exports FLOX_ENV only inside an activated environment, which provides the pinned
-// Bun and Node.js versions recorded in .flox/env/manifest.lock.
+// Nix exports IN_NIX_SHELL only inside an activated development shell, which provides the
+// pinned Bun and Node.js versions recorded in flake.lock.
 export function requirePinnedToolchain(
   environment: Readonly<Record<string, string | undefined>> = process.env,
 ): void {
-  if (!environment.FLOX_ENV)
-    throw new Error("Deployments require the pinned toolchain: run them with `flox activate --`.");
+  if (!environment.IN_NIX_SHELL)
+    throw new Error(
+      "Deployments require the pinned toolchain: run them inside `nix develop` or with `nix develop --command`.",
+    );
 }
 
 export function verifyDeploymentReference(

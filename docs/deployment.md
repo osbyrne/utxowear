@@ -5,7 +5,7 @@
 1. Keep `trunk` as the default branch. Merge short-lived branches into trunk.
 2. Keep the `Release tag integrity` ruleset active to prevent release tag updates
    and deletions.
-3. Authenticate Wrangler locally with `flox activate -- bunx wrangler login`, or export a
+3. Authenticate Wrangler locally with `nix develop --command bunx wrangler login`, or export a
    `CLOUDFLARE_API_TOKEN` granting Workers Scripts Edit, Workers KV Storage Edit,
    D1 Edit, Zone Read, and Workers Routes Edit for the account and zone in
    `wrangler.jsonc`.
@@ -72,9 +72,9 @@ before the first preview deployment, so the hostname is never publicly reachable
 
    ```sh
    export CLOUDFLARE_API_TOKEN=<token>
-   flox activate -- tofu -chdir=infrastructure init
-   flox activate -- tofu -chdir=infrastructure plan
-   flox activate -- tofu -chdir=infrastructure apply
+   nix develop --command tofu -chdir=infrastructure init
+   nix develop --command tofu -chdir=infrastructure plan
+   nix develop --command tofu -chdir=infrastructure apply
    ```
 
    It manages an Allow policy for members of the Cloudflare account on the application

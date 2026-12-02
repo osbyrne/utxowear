@@ -58,7 +58,7 @@ before accepting live payments.
 
 ### Local setup
 
-1. Run `flox activate` to enter the pinned toolchain (Bun, Node.js, and OpenTofu; see
+1. Run `nix develop` to enter the pinned toolchain (Bun, Node.js, and OpenTofu; see
    [development workflow](docs/development-workflow.md)), then `bun install`. Copy `.env.example`
    to `.env` and supply
    `PRINTIFY_API_TOKEN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and
@@ -180,7 +180,7 @@ over `.env`; use one, not both, and restart after changing modes or shop IDs.
 ### Deployment
 
 Development uses `trunk`. Run deployment commands inside the pinned toolchain
-(`flox activate`, or prefix a command with `flox activate --`); they refuse to run
+(`nix develop`, or prefix a command with `nix develop --command`); they refuse to run
 outside it. `bun run deploy:preview` deploys a clean trunk checkout
 to the `preview` Worker at `https://preview.utxowear.com`. Production at
 `https://utxowear.com` deploys only from a `vX.Y.Z` tag whose commit belongs to

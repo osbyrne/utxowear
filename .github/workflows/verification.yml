@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-environment
-      - run: flox activate -- bun run lint
+      - run: nix develop --command bun run lint
 
   format:
     name: Format (oxfmt)
@@ -35,7 +35,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-environment
-      - run: flox activate -- bun run format:check
+      - run: nix develop --command bun run format:check
 
   typecheck:
     name: Typecheck (tsc)
@@ -46,7 +46,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-environment
-      - run: flox activate -- bun run check
+      - run: nix develop --command bun run check
 
   test:
     name: Test (vitest)
@@ -57,7 +57,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-environment
-      - run: flox activate -- bun run test
+      - run: nix develop --command bun run test
 
   build:
     name: Build (${{ matrix.environment }})
@@ -72,7 +72,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-environment
-      - run: flox activate -- bun run build
+      - run: nix develop --command bun run build
         env:
           CLOUDFLARE_ENV: ${{ matrix.environment }}
           CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false"
@@ -87,15 +87,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: flox/install-flox-action@5bb9eaaffbeaa699a8251a1ae21ecf4c8e0e37d4 # v2.7.0
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .plugin-cache
           key: opentofu-${{ runner.os }}-${{ hashFiles('infrastructure/.terraform.lock.hcl') }}
       - run: mkdir -p "$TF_PLUGIN_CACHE_DIR"
-      - run: flox activate -- tofu -chdir=infrastructure fmt -check -recursive
-      - run: flox activate -- tofu -chdir=infrastructure init -backend=false -lockfile=readonly
-      - run: flox activate -- tofu -chdir=infrastructure validate
+      - run: nix develop --command tofu -chdir=infrastructure fmt -check -recursive
+      - run: nix develop --command tofu -chdir=infrastructure init -backend=false -lockfile=readonly
+      - run: nix develop --command tofu -chdir=infrastructure validate
 
   # The single status that branch protection requires. It succeeds only when every
   # job above succeeded, so adding or renaming a job never requires editing the ruleset.

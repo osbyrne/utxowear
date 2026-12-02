@@ -21,15 +21,17 @@ squash or rebase merge, the local branch is retained and must be deleted manuall
 
 ## Toolchain
 
-`.flox/env/manifest.toml` pins Bun, Node.js, and OpenTofu, and `.flox/env/manifest.lock`
-fixes the exact packages for macOS (Apple silicon) and Linux. Local development, the git hooks,
-deployment, and the Verification workflow all use this environment, so they run the same versions.
+`flake.nix` pins Bun, Node.js, and OpenTofu, and `flake.lock` fixes the exact `nixpkgs`
+revision for macOS and Linux. Local development, the git hooks, deployment, and the
+Verification workflow all use this environment, so they run the same versions.
 
-- Enter it with `flox activate`, or prefix one command: `flox activate -- bun run verify`.
-- Change a version in `manifest.toml`, run `flox edit`, and commit both files. Resolving packages
-  requires `flox auth login`; activating a locked environment does not.
+- Enter it with `nix develop`, or prefix one command: `nix develop --command bun run verify`.
+  (If `nix-command` and `flakes` are not enabled in your `nix.conf`, pass
+  `--extra-experimental-features "nix-command flakes"`.)
+- Update pinned toolchain versions with `nix flake update`, verify the suite, and commit
+  `flake.lock`.
 - `bun run deploy:*` fails outside the environment. The hooks enter it automatically when
-  `flox` is installed.
+  `nix` is installed.
 
 ## Git hooks
 

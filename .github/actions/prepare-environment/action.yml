@@ -1,16 +1,16 @@
 name: Prepare environment
-description: Install Flox, the pinned toolchain from .flox, and the locked dependencies.
+description: Install Nix, the pinned toolchain from flake.nix, and the locked dependencies.
 
 runs:
   using: composite
   steps:
-    # Bun, Node.js, and OpenTofu versions come from .flox/env/manifest.lock, the same
+    # Bun, Node.js, and OpenTofu versions come from flake.lock, the same
     # environment used for local development and deployment.
-    - uses: flox/install-flox-action@5bb9eaaffbeaa699a8251a1ae21ecf4c8e0e37d4 # v2.7.0
+    - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.bun/install/cache
         key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
         restore-keys: bun-${{ runner.os }}-
-    - run: flox activate -- bun install --frozen-lockfile
+    - run: nix develop --command bun install --frozen-lockfile
       shell: bash

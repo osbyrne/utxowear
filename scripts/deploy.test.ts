@@ -28,11 +28,9 @@ beforeAll(() => {
 
 afterAll(() => rmSync(directory, { recursive: true, force: true }));
 
-test("deployments require the pinned Flox toolchain", () => {
-  expect(() => requirePinnedToolchain({})).toThrow("flox activate");
-  expect(() =>
-    requirePinnedToolchain({ FLOX_ENV: "/example/.flox/run/environment" }),
-  ).not.toThrow();
+test("deployments require the pinned Nix toolchain", () => {
+  expect(() => requirePinnedToolchain({})).toThrow("nix develop");
+  expect(() => requirePinnedToolchain({ IN_NIX_SHELL: "impure" })).not.toThrow();
 });
 
 test("trunk deploys preview but cannot deploy production", () => {

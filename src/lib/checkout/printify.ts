@@ -212,18 +212,26 @@ export async function createPrintifyOrder(
     if (
       !Array.isArray(orders) ||
       !orders.length ||
-      !orders.every((order) => order?.type === "order" && typeof order.id === "string")
+      !orders.every(
+        (order) =>
+          order?.type === "order" && typeof order.id === "string" && order.id.trim().length > 0,
+      )
     ) {
       throw new CheckoutError("Printify Express response lacked order IDs.", 503);
     }
-    return JSON.stringify(orders.map((order) => order.id));
+    const orderIds = orders.map((order) => order.id.trim());
+    if (new Set(orderIds).size !== orderIds.length) {
+      throw new CheckoutError("Printify Express response contained duplicate order IDs.", 503);
+    }
+    return JSON.stringify(orderIds);
   }
   if (
     !result ||
     typeof result !== "object" ||
-    typeof (result as { id?: unknown }).id !== "string"
+    typeof (result as { id?: unknown }).id !== "string" ||
+    !(result as { id: string }).id.trim()
   ) {
     throw new CheckoutError("Printify order response lacked an order ID.", 503);
   }
-  return (result as { id: string }).id;
+  return (result as { id: string }).id.trim();
 }

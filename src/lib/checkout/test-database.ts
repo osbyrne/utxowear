@@ -1,16 +1,21 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import type { CheckoutDatabase } from "./orders";
 
-const migration = readFileSync(
-  new URL("../../../migrations/0001_checkout_orders.sql", import.meta.url),
-  "utf8",
-);
+const migrationsDirectory = new URL("../../../migrations/", import.meta.url);
 
-/** An in-memory SQLite database with the checkout migration applied, exposed as a D1-shaped binding. */
+export const checkoutMigrationFiles = readdirSync(migrationsDirectory)
+  .filter((name) => name.endsWith(".sql"))
+  .sort()
+  .map((name) => ({
+    name,
+    sql: readFileSync(new URL(name, migrationsDirectory), "utf8"),
+  }));
+
+/** An in-memory SQLite database with every checkout migration applied, exposed as a D1-shaped binding. */
 export function createCheckoutTestDatabase(): { sqlite: DatabaseSync; db: CheckoutDatabase } {
   const sqlite = new DatabaseSync(":memory:");
-  sqlite.exec(migration);
+  for (const migration of checkoutMigrationFiles) sqlite.exec(migration.sql);
   const db: CheckoutDatabase = {
     prepare(query) {
       return {

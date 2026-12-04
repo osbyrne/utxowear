@@ -9,7 +9,17 @@ export interface CheckoutDatabase {
   };
 }
 
-type OrderRow = { status: string; printify_order_id: string | null };
+export const CHECKOUT_ORDER_STATUSES = [
+  "pending",
+  "submitting",
+  "created",
+  "uncertain",
+  "simulated",
+] as const;
+
+export type CheckoutOrderStatus = (typeof CHECKOUT_ORDER_STATUSES)[number];
+
+type OrderRow = { status: CheckoutOrderStatus; printify_order_id: string | null };
 
 /** A pending row may be claimed exactly once; a network attempt never becomes automatically retryable. */
 export async function claimOrder(
@@ -18,7 +28,7 @@ export async function claimOrder(
 ): Promise<"claimed" | "created"> {
   await db
     .prepare(
-      "INSERT OR IGNORE INTO checkout_orders (session_id, printify_order_id, status, updated_at) VALUES (?, NULL, 'pending', ?)",
+      "INSERT INTO checkout_orders (session_id, printify_order_id, status, updated_at) VALUES (?, NULL, 'pending', ?) ON CONFLICT(session_id) DO NOTHING",
     )
     .bind(sessionId, new Date().toISOString())
     .run();
@@ -51,7 +61,7 @@ export async function claimOrder(
 export async function recordSimulatedOrder(db: CheckoutDatabase, sessionId: string): Promise<void> {
   await db
     .prepare(
-      "INSERT OR IGNORE INTO checkout_orders (session_id, printify_order_id, status, updated_at) VALUES (?, NULL, 'simulated', ?)",
+      "INSERT INTO checkout_orders (session_id, printify_order_id, status, updated_at) VALUES (?, NULL, 'simulated', ?) ON CONFLICT(session_id) DO NOTHING",
     )
     .bind(sessionId, new Date().toISOString())
     .run();
